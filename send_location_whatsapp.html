@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ارسال موقعیت به واتساپ</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; direction: rtl; text-align: center; }
+    button { padding: 15px 25px; font-size: 1.1rem; border-radius: 10px; cursor: pointer; background:#25D366; color:#fff; border:none; }
+    #status { margin-top: 20px; font-size: 1rem; color: #333; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h2>ارسال سریع موقعیت به واتساپ</h2>
+  <p>با کلیک روی دکمه، موقعیت شما گرفته شده و صفحه واتساپ با پیام آماده باز می‌شود.</p>
+  <button id="sendBtn">ارسال موقعیتم</button>
+  <div id="status"></div>
+
+<script>
+const PHONE_NUMBER = '989335392034'; // شماره گیرنده به فرمت بین‌المللی بدون + 
+
+const statusEl = document.getElementById('status');
+const btn = document.getElementById('sendBtn');
+
+function status(msg) {
+  statusEl.textContent = msg;
+}
+
+function openWhatsAppWithLocation(lat, lon, acc) {
+  const mapsUrl = `https://www.google.com/maps?q=${lat},${lon}`;
+  const now = new Date().toLocaleString();
+  const msg = `موقعیتم:\n${mapsUrl}\nLatitude: ${lat}\nLongitude: ${lon}\nدقت: ${acc} متر\nزمان: ${now}`;
+  const waUrl = `https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(msg)}`;
+
+  window.location.href = waUrl;
+}
+
+btn.addEventListener('click', () => {
+  if (!navigator.geolocation) {
+    status('مرورگر شما موقعیت‌یابی را پشتیبانی نمی‌کند.');
+    return;
+  }
+  status('در حال دریافت موقعیت... لطفاً اجازه دهید.');
+  navigator.geolocation.getCurrentPosition(position => {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    const acc = position.coords.accuracy || 'نامشخص';
+    status('موقعیت دریافت شد. در حال باز کردن واتساپ...');
+    openWhatsAppWithLocation(lat, lon, acc);
+  }, error => {
+    status('خطا در دریافت موقعیت: ' + error.message);
+  }, { enableHighAccuracy: true, timeout: 15000 });
+});
+</script>
+</body>
+</html>
